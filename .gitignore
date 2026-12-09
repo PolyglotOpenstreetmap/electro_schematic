@@ -1,0 +1,8 @@
+# Dart / Flutter generated output
+.dart_tool/
+build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/

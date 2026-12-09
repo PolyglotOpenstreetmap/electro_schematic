@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../drawable/drawable_node.dart';
-import '../models/device_definition.dart';
 import '../models/device_instance.dart';
 import 'render_context.dart';
 

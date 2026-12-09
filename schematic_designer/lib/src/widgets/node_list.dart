@@ -36,7 +36,10 @@ class NodeList extends StatelessWidget {
 
         return ReorderableListView.builder(
           itemCount: drawables.length,
-          onReorder: notifier.reorderNodes,
+          // onReorderItem passes the final index; reorderNodes expects the
+          // index as onReorder reported it (before the removal shift).
+          onReorderItem: (oldIndex, newIndex) => notifier.reorderNodes(
+              oldIndex, newIndex > oldIndex ? newIndex + 1 : newIndex),
           buildDefaultDragHandles: true,
           itemBuilder: (context, index) {
             final node = drawables[index];

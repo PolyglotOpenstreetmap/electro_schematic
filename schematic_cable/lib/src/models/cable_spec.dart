@@ -131,7 +131,7 @@ class CableSpec {
     ];
     return CableSpec(
       wires: wires,
-      label: withCommon ? '$label · ${signals}+1' : '$label · $signals-core',
+      label: withCommon ? '$label · $signals+1' : '$label · $signals-core',
     );
   }
 

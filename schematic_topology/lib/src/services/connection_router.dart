@@ -103,7 +103,7 @@ class SchematicConnectionRouter {
         final dx = currentPosition.dx - node.position.dx;
         final dy = currentPosition.dy - node.position.dy;
         final distance = (dx * dx + dy * dy);
-        final minDistSquared = minDistance * minDistance;
+        const minDistSquared = minDistance * minDistance;
 
         if (distance < minDistSquared) {
           hasOverlap = true;

@@ -21,13 +21,13 @@ abstract final class SensorDevice {
   static const Color _grey = Color(0xFFF5F5F5);
 
   static DeviceDefinition build() {
-    return DeviceDefinition(
+    return const DeviceDefinition(
       typeKey: typeKey,
       name: 'Sensor (proximity / wheel encoder)',
       description:
           'Inductive proximity or wheel-encoder sensor. '
           '4-wire output (rotating motor); 3-wire variant is a later refinement.',
-      parameters: const [
+      parameters: [
         StringParamDef(
           id: 'sensorRef',
           label: 'Sensor reference',
@@ -44,35 +44,35 @@ abstract final class SensorDevice {
               id: t1,
               label: '1',
               group: ElectricalGroup.power,
-              anchorInConnector: const Offset(8, 8),
+              anchorInConnector: Offset(8, 8),
             ),
             TerminalDef(
               id: t2,
               label: '2',
               group: ElectricalGroup.control,
-              anchorInConnector: const Offset(20, 8),
+              anchorInConnector: Offset(20, 8),
             ),
             TerminalDef(
               id: t3,
               label: '3',
               group: ElectricalGroup.control,
-              anchorInConnector: const Offset(32, 8),
+              anchorInConnector: Offset(32, 8),
             ),
             TerminalDef(
               id: t4,
               label: '4',
               group: ElectricalGroup.control,
-              anchorInConnector: const Offset(44, 8),
+              anchorInConnector: Offset(44, 8),
             ),
           ],
         ),
       ],
       appearance: DeviceAppearance(
         wire: LevelAppearance(
-          size: const Size(52, 32),
+          size: Size(52, 32),
           drawables: [
             // Body
-            const DrawRect(
+            DrawRect(
               id: 'body',
               rect: Rect.fromLTWH(0, 0, 52, 32),
               cornerRadius: 3,
@@ -86,28 +86,28 @@ abstract final class SensorDevice {
             DrawTerminalAnchor(terminalDefId: t3, radius: 2.0),
             DrawTerminalAnchor(terminalDefId: t4, radius: 2.0),
             // Terminal labels
-            const DrawText(
+            DrawText(
               text: '1',
               position: Offset(8, 14),
               anchor: TextAnchor.topCenter,
               fontSize: 7,
               color: _ink,
             ),
-            const DrawText(
+            DrawText(
               text: '2',
               position: Offset(20, 14),
               anchor: TextAnchor.topCenter,
               fontSize: 7,
               color: _ink,
             ),
-            const DrawText(
+            DrawText(
               text: '3',
               position: Offset(32, 14),
               anchor: TextAnchor.topCenter,
               fontSize: 7,
               color: _ink,
             ),
-            const DrawText(
+            DrawText(
               text: '4',
               position: Offset(44, 14),
               anchor: TextAnchor.topCenter,
@@ -115,7 +115,7 @@ abstract final class SensorDevice {
               color: _ink,
             ),
             // Reference label
-            const DrawText(
+            DrawText(
               id: 'ref_label',
               text: r'${sensorRef}',
               position: Offset(26, 30),
@@ -126,10 +126,10 @@ abstract final class SensorDevice {
           ],
         ),
         symbol: LevelAppearance(
-          size: const Size(30, 38),
+          size: Size(30, 38),
           drawables: [
             // Top lead
-            const DrawLine(
+            DrawLine(
               id: 'sym_lead',
               start: Offset(15, 0),
               end: Offset(15, 10),
@@ -137,7 +137,7 @@ abstract final class SensorDevice {
               strokeWidth: 1.0,
             ),
             // Circle body
-            const DrawCircle(
+            DrawCircle(
               id: 'sym_body',
               center: Offset(15, 23),
               radius: 12,
@@ -146,7 +146,7 @@ abstract final class SensorDevice {
               strokeWidth: 1.0,
             ),
             // S label
-            const DrawText(
+            DrawText(
               id: 'sym_label',
               text: 'S',
               position: Offset(15, 23),

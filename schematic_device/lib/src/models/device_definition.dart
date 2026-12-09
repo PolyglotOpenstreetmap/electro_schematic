@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../drawable/drawable_node.dart';
-import 'drawing_level.dart';
 import 'parameter_def.dart';
 
 export 'drawing_level.dart';

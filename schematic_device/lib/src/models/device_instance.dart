@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import 'device_definition.dart';
-import 'drawing_level.dart';
 
 // ─── ChildPlacement ───────────────────────────────────────────────────────────
 

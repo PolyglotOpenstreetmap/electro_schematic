@@ -60,7 +60,7 @@ class TerminalBlockPainter {
     final blockWidth = terminalCount * (TerminalDimensions.terminalWidth +
             TerminalDimensions.terminalSpacing) +
         TerminalDimensions.terminalSpacing;
-    final blockHeight = TerminalDimensions.blockHeight;
+    const blockHeight = TerminalDimensions.blockHeight;
 
     // Draw block container
     _paintBlockContainer(canvas, position, blockWidth, blockHeight, block.name);

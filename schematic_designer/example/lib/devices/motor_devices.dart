@@ -78,31 +78,31 @@ LevelAppearance _motorSymbolLevel({bool showYD = true}) {
           bold: true,
           color: _k87),
       // 3~ for 3-phase, ~ for single-phase
-      DrawText(
+      const DrawText(
           id: 'sym_3ph',
           text: '3~',
-          position: const Offset(30, 57),
+          position: Offset(30, 57),
           anchor: TextAnchor.center,
           fontSize: 9,
           color: _k87,
-          showIf: const NotCondition(ParamLessThanCondition('phases', 2))),
-      DrawText(
+          showIf: NotCondition(ParamLessThanCondition('phases', 2))),
+      const DrawText(
           id: 'sym_1ph',
           text: '~',
-          position: const Offset(30, 57),
+          position: Offset(30, 57),
           anchor: TextAnchor.center,
           fontSize: 9,
           color: _k87,
-          showIf: const ParamLessThanCondition('phases', 2)),
+          showIf: ParamLessThanCondition('phases', 2)),
       // Y/D winding indicator (only for rotating and linear — not DeCoster)
       if (showYD) ...[
-        DrawGroup(
+        const DrawGroup(
           id: 'sym_star_ind',
           showIf: AndCondition([
-            const NotCondition(ParamLessThanCondition('voltage', 300)),
-            const NotCondition(ParamLessThanCondition('phases', 2)),
+            NotCondition(ParamLessThanCondition('voltage', 300)),
+            NotCondition(ParamLessThanCondition('phases', 2)),
           ]),
-          children: const [
+          children: [
             DrawText(
                 text: 'Y',
                 position: Offset(54, 44),
@@ -112,13 +112,13 @@ LevelAppearance _motorSymbolLevel({bool showYD = true}) {
                 color: _kStar),
           ],
         ),
-        DrawGroup(
+        const DrawGroup(
           id: 'sym_delta_ind',
           showIf: AndCondition([
-            const ParamLessThanCondition('voltage', 300),
-            const NotCondition(ParamLessThanCondition('phases', 2)),
+            ParamLessThanCondition('voltage', 300),
+            NotCondition(ParamLessThanCondition('phases', 2)),
           ]),
-          children: const [
+          children: [
             DrawText(
                 text: 'D',
                 position: Offset(54, 44),
@@ -186,11 +186,11 @@ DeviceDefinition rotatingMotorDef() {
         'Star/delta terminal block: U1/V1/W1 row, W2/U2/V2 row, coils, conditional jumpers.',
     parameters: _motorParams,
     connectors: [
-      ConnectorDef(
+      const ConnectorDef(
         id: 'main',
         name: 'Motor terminals',
         placement: ConnectorPlacement.top,
-        terminals: const [
+        terminals: [
           TerminalDef(id: 'U1', label: 'U1', group: ElectricalGroup.power, anchorInConnector: posU1),
           TerminalDef(id: 'V1', label: 'V1', group: ElectricalGroup.power, anchorInConnector: posV1),
           TerminalDef(id: 'W1', label: 'W1', group: ElectricalGroup.power, anchorInConnector: posW1),
@@ -222,9 +222,9 @@ DeviceDefinition rotatingMotorDef() {
           // Terminal labels (left of each dot)
           ..._rotLabels(posU1, posV1, posW1, posW2, posU2, posV2, labelDx),
           // Diagonal coils connecting winding ends (U1→U2, V1→V2, W1→W2)
-          DrawCoil(id: 'coil_u', start: posU1, end: posU2, color: _k87, strokeWidth: 1.5),
-          DrawCoil(id: 'coil_v', start: posV1, end: posV2, color: _k87, strokeWidth: 1.5),
-          DrawCoil(id: 'coil_w', start: posW1, end: posW2, color: _k87, strokeWidth: 1.5),
+          const DrawCoil(id: 'coil_u', start: posU1, end: posU2, color: _k87, strokeWidth: 1.5),
+          const DrawCoil(id: 'coil_v', start: posV1, end: posV2, color: _k87, strokeWidth: 1.5),
+          const DrawCoil(id: 'coil_w', start: posW1, end: posW2, color: _k87, strokeWidth: 1.5),
           // Motor reference label at bottom centre
           const DrawText(
               id: 'rot_ref',
@@ -234,9 +234,9 @@ DeviceDefinition rotatingMotorDef() {
               fontSize: 8,
               color: _k87),
           // Star jumpers (voltage ≥ 300 V): W2, U2, V2 → common star point
-          DrawGroup(
+          const DrawGroup(
             id: 'star_jumpers',
-            showIf: const NotCondition(ParamLessThanCondition('voltage', 300)),
+            showIf: NotCondition(ParamLessThanCondition('voltage', 300)),
             children: [
               DrawLine(start: posW2, end: starPt, color: _kStar, strokeWidth: 1),
               DrawLine(start: posU2, end: starPt, color: _kStar, strokeWidth: 1),
@@ -244,9 +244,9 @@ DeviceDefinition rotatingMotorDef() {
             ],
           ),
           // Delta jumpers (voltage < 300 V): W2→U1, U2→V1, V2→W1
-          DrawGroup(
+          const DrawGroup(
             id: 'delta_jumpers',
-            showIf: const ParamLessThanCondition('voltage', 300),
+            showIf: ParamLessThanCondition('voltage', 300),
             children: [
               DrawLine(start: posW2, end: posU1, color: _kDelta, strokeWidth: 1),
               DrawLine(start: posU2, end: posV1, color: _kDelta, strokeWidth: 1),
@@ -304,11 +304,11 @@ DeviceDefinition linearMotorDef() {
         'IV7xxx — 6 numbered terminals, pairs 1-2/3-4/5-6 are individual phase windings.',
     parameters: _motorParams,
     connectors: [
-      ConnectorDef(
+      const ConnectorDef(
         id: 'main',
         name: 'Motor terminals',
         placement: ConnectorPlacement.right,
-        terminals: const [
+        terminals: [
           TerminalDef(id: 'T1', label: '1', group: ElectricalGroup.power, anchorInConnector: t1),
           TerminalDef(id: 'T2', label: '2', group: ElectricalGroup.power, anchorInConnector: t2, isJumper: true),
           TerminalDef(id: 'T3', label: '3', group: ElectricalGroup.power, anchorInConnector: t3),
@@ -340,9 +340,9 @@ DeviceDefinition linearMotorDef() {
           // Terminal labels (right of each dot)
           ..._linLabels([t1, t2, t3, t4, t5, t6]),
           // Phase-winding coils between pairs (vertical → arcs point left)
-          DrawCoil(id: 'coil_12', start: t1, end: t2, color: _k87, strokeWidth: 1.5, arcCount: 2),
-          DrawCoil(id: 'coil_34', start: t3, end: t4, color: _k87, strokeWidth: 1.5, arcCount: 2),
-          DrawCoil(id: 'coil_56', start: t5, end: t6, color: _k87, strokeWidth: 1.5, arcCount: 2),
+          const DrawCoil(id: 'coil_12', start: t1, end: t2, color: _k87, strokeWidth: 1.5, arcCount: 2),
+          const DrawCoil(id: 'coil_34', start: t3, end: t4, color: _k87, strokeWidth: 1.5, arcCount: 2),
+          const DrawCoil(id: 'coil_56', start: t5, end: t6, color: _k87, strokeWidth: 1.5, arcCount: 2),
           // Motor reference label
           const DrawText(
               id: 'lin_ref',
@@ -442,11 +442,11 @@ DeviceDefinition deCosterMotorDef() {
         'Single-capacitor 3-phase motor — 3 terminals (U/V/W) only; internally star-connected.',
     parameters: _motorParams,
     connectors: [
-      ConnectorDef(
+      const ConnectorDef(
         id: 'main',
         name: 'Motor terminals',
         placement: ConnectorPlacement.top,
-        terminals: const [
+        terminals: [
           TerminalDef(id: 'U', label: 'U', group: ElectricalGroup.power, anchorInConnector: posU),
           TerminalDef(id: 'V', label: 'V', group: ElectricalGroup.power, anchorInConnector: posV),
           TerminalDef(id: 'W', label: 'W', group: ElectricalGroup.power, anchorInConnector: posW),

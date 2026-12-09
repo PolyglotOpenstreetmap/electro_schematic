@@ -479,7 +479,7 @@ class PaginatedDiagramPainter extends CustomPainter {
 
     // Page number (centered)
     final pageNumberText = 'Page ${page.pageNumber} of ${page.totalPages}';
-    final textStyle = const TextStyle(
+    const textStyle = TextStyle(
       color: Colors.black54,
       fontSize: 10,
       fontWeight: FontWeight.normal,

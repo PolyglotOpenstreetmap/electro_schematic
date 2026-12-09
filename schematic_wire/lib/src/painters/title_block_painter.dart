@@ -86,7 +86,7 @@ class TitleBlockPainter {
         dividerPaint);
 
     // Render cells
-    final cellPadding = 4.0;
+    const cellPadding = 4.0;
 
     // Top row (full width)
     _drawCellContent(
@@ -131,7 +131,7 @@ class TitleBlockPainter {
     final legendY = pageSize.height - bw - config.titleBlockHeight + 6;
     final legendX = bw + 10;
 
-    final labelStyle = TextStyle(
+    const labelStyle = TextStyle(
       color: Colors.black54,
       fontSize: 7,
     );
@@ -180,7 +180,7 @@ class TitleBlockPainter {
   ) {
     if (cell.fields.isEmpty) return;
 
-    final style = const TextStyle(
+    const style = TextStyle(
       color: Colors.black87,
       fontSize: 9,
       fontWeight: FontWeight.w500,

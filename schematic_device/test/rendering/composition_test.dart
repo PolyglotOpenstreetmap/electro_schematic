@@ -57,14 +57,14 @@ void main() {
 
   group('symbol DrawingLevel', () {
     test('forLevel(symbol) returns the symbol appearance', () {
-      final sym = LevelAppearance(
-        size: const Size(40, 40),
-        drawables: const [
+      const sym = LevelAppearance(
+        size: Size(40, 40),
+        drawables: [
           DrawCircle(
               center: Offset(20, 20), radius: 18, fillColor: Color(0xFFFFFFFF)),
         ],
       );
-      final appearance = DeviceAppearance(symbol: sym);
+      const appearance = DeviceAppearance(symbol: sym);
       expect(appearance.forLevel(DrawingLevel.symbol), same(sym));
       expect(appearance.forLevel(DrawingLevel.wire), isNull);
       expect(appearance.forLevel(DrawingLevel.topology), isNull);
@@ -105,24 +105,24 @@ void main() {
     });
 
     test('render at symbol level uses symbol appearance', () {
-      final symAppearance = LevelAppearance(
-        size: const Size(30, 30),
+      const symAppearance = LevelAppearance(
+        size: Size(30, 30),
         drawables: [
           DrawRect(
-            rect: const Rect.fromLTWH(0, 0, 30, 30),
-            fillColor: const Color(0xFF0000FF),
+            rect: Rect.fromLTWH(0, 0, 30, 30),
+            fillColor: Color(0xFF0000FF),
           ),
         ],
       );
-      final def = DeviceDefinition(
+      const def = DeviceDefinition(
         typeKey: 'sym_test',
         name: 'Symbol test',
         appearance: DeviceAppearance(
-          wire: const LevelAppearance(size: Size(10, 10)),
+          wire: LevelAppearance(size: Size(10, 10)),
           symbol: symAppearance,
         ),
       );
-      final instance = DeviceInstance(definition: def);
+      const instance = DeviceInstance(definition: def);
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);
       const renderer = DeviceRenderer();
@@ -274,16 +274,16 @@ void main() {
 
     test('paramOverrides template resolution forwards parent params', () {
       // Child has a 'label' param; parent passes its own 'name' param via template.
-      final childDef = DeviceDefinition(
+      const childDef = DeviceDefinition(
         typeKey: 'labelled_child',
         name: 'Child',
-        parameters: const [
+        parameters: [
           StringParamDef(id: 'label', label: 'Label', defaultValue: 'default'),
         ],
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(30, 15),
-            drawables: const [
+            size: Size(30, 15),
+            drawables: [
               DrawText(
                 text: r'${label}',
                 position: Offset(5, 5),
@@ -295,28 +295,28 @@ void main() {
       );
       final registry = {'labelled_child': childDef};
 
-      final parentDef = DeviceDefinition(
+      const parentDef = DeviceDefinition(
         typeKey: 'parent_b',
         name: 'Parent B',
-        parameters: const [
+        parameters: [
           StringParamDef(id: 'name', label: 'Name', defaultValue: 'motor'),
         ],
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(60, 20),
+            size: Size(60, 20),
             drawables: [
               DrawDeviceRef(
                 typeKey: 'labelled_child',
-                offset: const Offset(30, 0),
-                paramOverrides: const {'label': r'${name}'},
+                offset: Offset(30, 0),
+                paramOverrides: {'label': r'${name}'},
               ),
             ],
           ),
         ),
       );
-      final instance = DeviceInstance(
+      const instance = DeviceInstance(
         definition: parentDef,
-        paramValues: const {'name': 'M1'},
+        paramValues: {'name': 'M1'},
       );
 
       final recorder = PictureRecorder();
@@ -479,73 +479,73 @@ void main() {
 
     setUp(() {
       // Build minimal registry for composition tests
-      final motorDef = DeviceDefinition(
+      const motorDef = DeviceDefinition(
         typeKey: 'rotating_motor',
         name: 'Motor',
-        parameters: const [
+        parameters: [
           StringParamDef(id: 'motorRef', label: 'Ref', defaultValue: ''),
           NumParamDef(id: 'voltage', label: 'V', defaultValue: 400),
         ],
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(67.5, 60),
+            size: Size(67.5, 60),
             drawables: [
               DrawRect(
-                rect: const Rect.fromLTWH(0, 0, 67.5, 60),
-                fillColor: const Color(0xFFF5F5F5),
-                strokeColor: const Color(0xFF000000),
+                rect: Rect.fromLTWH(0, 0, 67.5, 60),
+                fillColor: Color(0xFFF5F5F5),
+                strokeColor: Color(0xFF000000),
               ),
             ],
           ),
           symbol: LevelAppearance(
-            size: const Size(60, 80),
+            size: Size(60, 80),
             drawables: [
               DrawCircle(
-                center: const Offset(30, 50),
+                center: Offset(30, 50),
                 radius: 20,
-                fillColor: const Color(0xFFFFFFFF),
-                strokeColor: const Color(0xFF000000),
+                fillColor: Color(0xFFFFFFFF),
+                strokeColor: Color(0xFF000000),
               ),
             ],
           ),
         ),
       );
 
-      final sensorDef = DeviceDefinition(
+      const sensorDef = DeviceDefinition(
         typeKey: 'sensor',
         name: 'Sensor',
-        parameters: const [
+        parameters: [
           StringParamDef(id: 'sensorRef', label: 'Ref', defaultValue: ''),
         ],
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(52, 32),
+            size: Size(52, 32),
             drawables: [
               DrawRect(
-                rect: const Rect.fromLTWH(0, 0, 52, 32),
-                fillColor: const Color(0xFFF5F5F5),
-                strokeColor: const Color(0xFF000000),
+                rect: Rect.fromLTWH(0, 0, 52, 32),
+                fillColor: Color(0xFFF5F5F5),
+                strokeColor: Color(0xFF000000),
               ),
             ],
           ),
           symbol: LevelAppearance(
-            size: const Size(30, 38),
+            size: Size(30, 38),
             drawables: [
               DrawCircle(
-                center: const Offset(15, 23),
+                center: Offset(15, 23),
                 radius: 12,
-                fillColor: const Color(0xFFFFFFFF),
-                strokeColor: const Color(0xFF000000),
+                fillColor: Color(0xFFFFFFFF),
+                strokeColor: Color(0xFF000000),
               ),
             ],
           ),
         ),
       );
 
-      final motorWithSensorsDef = DeviceDefinition(
+      const motorWithSensorsDef = DeviceDefinition(
         typeKey: 'motor_with_sensors',
         name: 'Motor + sensors',
-        parameters: const [
+        parameters: [
           NumParamDef(
               id: 'sensorCount',
               label: 'Sensors',
@@ -558,12 +558,12 @@ void main() {
         ],
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(310, 70),
+            size: Size(310, 70),
             drawables: [
               DrawDeviceRef(
                 typeKey: 'rotating_motor',
-                offset: const Offset(0, 5),
-                paramOverrides: const {
+                offset: Offset(0, 5),
+                paramOverrides: {
                   'motorRef': r'${motorRef}',
                   'voltage': r'${voltage}',
                 },
@@ -572,7 +572,7 @@ void main() {
                 count: r'${sensorCount}',
                 axis: RepeatAxis.horizontal,
                 spacing: 56,
-                templateChild: const DrawDeviceRef(
+                templateChild: DrawDeviceRef(
                   typeKey: 'sensor',
                   offset: Offset(70, 14),
                 ),
@@ -580,13 +580,13 @@ void main() {
             ],
           ),
           symbol: LevelAppearance(
-            size: const Size(230, 80),
+            size: Size(230, 80),
             drawables: [
               DrawDeviceRef(
                 typeKey: 'rotating_motor',
                 level: DrawingLevel.symbol,
                 offset: Offset.zero,
-                paramOverrides: const {
+                paramOverrides: {
                   'motorRef': r'${motorRef}',
                   'voltage': r'${voltage}',
                 },
@@ -595,7 +595,7 @@ void main() {
                 count: r'${sensorCount}',
                 axis: RepeatAxis.horizontal,
                 spacing: 34,
-                templateChild: const DrawDeviceRef(
+                templateChild: DrawDeviceRef(
                   typeKey: 'sensor',
                   level: DrawingLevel.symbol,
                   offset: Offset(65, 0),
@@ -727,32 +727,32 @@ void main() {
 
     test('cyclic A→B→A stops at maxDepth', () {
       // A → B → A cycle
-      final aRef = const DrawDeviceRef(typeKey: 'cycle_b');
-      final bRef = const DrawDeviceRef(typeKey: 'cycle_a');
+      const aRef = DrawDeviceRef(typeKey: 'cycle_b');
+      const bRef = DrawDeviceRef(typeKey: 'cycle_a');
 
-      final defA = DeviceDefinition(
+      const defA = DeviceDefinition(
         typeKey: 'cycle_a',
         name: 'A',
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(10, 10),
+            size: Size(10, 10),
             drawables: [aRef],
           ),
         ),
       );
-      final defB = DeviceDefinition(
+      const defB = DeviceDefinition(
         typeKey: 'cycle_b',
         name: 'B',
         appearance: DeviceAppearance(
           wire: LevelAppearance(
-            size: const Size(10, 10),
+            size: Size(10, 10),
             drawables: [bRef],
           ),
         ),
       );
 
       final registry = {'cycle_a': defA, 'cycle_b': defB};
-      final instance = DeviceInstance(definition: defA);
+      const instance = DeviceInstance(definition: defA);
 
       final recorder = PictureRecorder();
       final canvas = Canvas(recorder);

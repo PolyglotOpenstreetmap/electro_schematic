@@ -47,7 +47,7 @@ void main() {
   });
 
   group('CableConnector', () {
-    CableConnector _makeConnector() {
+    CableConnector makeConnector() {
       return const CableConnector(
         id: 'X1',
         label: 'X1 (P1/S1)',
@@ -63,7 +63,7 @@ void main() {
     }
 
     test('round-trips through JSON', () {
-      final conn = _makeConnector();
+      final conn = makeConnector();
       final json = conn.toJson();
       final restored = CableConnector.fromJson(json);
 
@@ -77,14 +77,14 @@ void main() {
     });
 
     test('portByPin returns matching port', () {
-      final conn = _makeConnector();
+      final conn = makeConnector();
       final pe = conn.portByPin('PE');
       expect(pe, isNotNull);
       expect(pe!.plugTerminalId, 'P1.PE');
     });
 
     test('portByPin returns null for unknown pin', () {
-      final conn = _makeConnector();
+      final conn = makeConnector();
       expect(conn.portByPin('X'), isNull);
     });
 

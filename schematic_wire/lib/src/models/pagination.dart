@@ -363,7 +363,7 @@ class DiagramPagination {
     _rowCount = (contentBounds.height / config.contentHeight).ceil();
 
     debugPrint('DiagramPagination: Content ${contentBounds.width}×${contentBounds.height} '
-        'requires ${_columnCount}×${_rowCount} grid ($_columnCount columns, $_rowCount rows)');
+        'requires $_columnCount×$_rowCount grid ($_columnCount columns, $_rowCount rows)');
     debugPrint('DiagramPagination: Input data: ${terminalBlocks.length} terminal blocks, ${connections.length} connections');
 
     // Generate pages in row-major order (left-to-right, top-to-bottom)

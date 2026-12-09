@@ -24,7 +24,7 @@ abstract final class MotorWithSensorsDevice {
   static const String typeKey = 'motor_with_sensors';
 
   static DeviceDefinition build() {
-    return DeviceDefinition(
+    return const DeviceDefinition(
       typeKey: typeKey,
       name: 'Motor with sensors (composite)',
       description:
@@ -32,7 +32,7 @@ abstract final class MotorWithSensorsDevice {
           '+ optional brake stub (brake device deferred). Facade terminals '
           'U/V/W delegate onto the embedded motor at wire level and use '
           'static anchors on the combined glyph at symbol level.',
-      parameters: const [
+      parameters: [
         NumParamDef(
           id: 'sensorCount',
           label: 'Number of sensors',
@@ -63,7 +63,7 @@ abstract final class MotorWithSensorsDevice {
       // the `motor_ref_wire` DrawDeviceRef) each terminal delegates onto the
       // embedded motor's corresponding terminal; at the symbol level (no ref)
       // the static `levelAnchors[symbol]` points on the combined glyph apply.
-      connectors: const [
+      connectors: [
         ConnectorDef(
           id: 'supply',
           name: 'Supply',
@@ -102,20 +102,20 @@ abstract final class MotorWithSensorsDevice {
       appearance: DeviceAppearance(
         wire: LevelAppearance(
           // Wide enough for motor + up to 4 sensors
-          size: const Size(310, 70),
+          size: Size(310, 70),
           drawables: [
             // ── Internal interconnect: supply feed lines into U1/V1/W1 ─────
             // (Plain drawables; the motor terminals sit at the ref offset
             // (0,5) plus the motor's own anchors at y = 8 → y = 13.)
-            const DrawLine(
+            DrawLine(
                 start: Offset(7.5, 0),
                 end: Offset(7.5, 13),
                 color: Color(0xFF795548)),
-            const DrawLine(
+            DrawLine(
                 start: Offset(25, 0),
                 end: Offset(25, 13),
                 color: Color(0xFF000000)),
-            const DrawLine(
+            DrawLine(
                 start: Offset(42.5, 0),
                 end: Offset(42.5, 13),
                 color: Color(0xFF9E9E9E)),
@@ -124,7 +124,7 @@ abstract final class MotorWithSensorsDevice {
             DrawDeviceRef(
               id: 'motor_ref_wire',
               typeKey: RotatingMotorDevice.typeKey,
-              offset: const Offset(0, 5),
+              offset: Offset(0, 5),
               paramOverrides: {
                 'motorRef': r'${motorRef}',
                 'voltage': r'${voltage}',
@@ -139,13 +139,13 @@ abstract final class MotorWithSensorsDevice {
               spacing: 56,
               templateChild: DrawDeviceRef(
                 typeKey: SensorDevice.typeKey,
-                offset: const Offset(70, 14),
+                offset: Offset(70, 14),
               ),
             ),
           ],
         ),
         symbol: LevelAppearance(
-          size: const Size(230, 80),
+          size: Size(230, 80),
           drawables: [
             // ── Motor schematic circle ─────────────────────────────────────
             DrawDeviceRef(
@@ -168,7 +168,7 @@ abstract final class MotorWithSensorsDevice {
               templateChild: DrawDeviceRef(
                 typeKey: SensorDevice.typeKey,
                 level: DrawingLevel.symbol,
-                offset: const Offset(65, 0),
+                offset: Offset(65, 0),
               ),
             ),
           ],

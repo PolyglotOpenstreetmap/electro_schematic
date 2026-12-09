@@ -261,25 +261,25 @@ abstract final class RotatingMotorDevice {
             ),
           ],
         ),
-        symbol: LevelAppearance(
-          size: const Size(60, 80),
+        symbol: const LevelAppearance(
+          size: Size(60, 80),
           drawables: [
             // ── Phase leads entering circle from above ─────────────────────
-            const DrawLine(
+            DrawLine(
               id: 'sym_lead_u',
               start: Offset(14, 0),
               end: Offset(14, 38),
               color: _black87,
               strokeWidth: 1.5,
             ),
-            const DrawLine(
+            DrawLine(
               id: 'sym_lead_v',
               start: Offset(30, 0),
               end: Offset(30, 30),
               color: _black87,
               strokeWidth: 1.5,
             ),
-            const DrawLine(
+            DrawLine(
               id: 'sym_lead_w',
               start: Offset(46, 0),
               end: Offset(46, 38),
@@ -288,7 +288,7 @@ abstract final class RotatingMotorDevice {
             ),
 
             // ── Motor circle body ──────────────────────────────────────────
-            const DrawCircle(
+            DrawCircle(
               id: 'sym_body',
               center: Offset(30, 50),
               radius: 20,
@@ -298,7 +298,7 @@ abstract final class RotatingMotorDevice {
             ),
 
             // ── M label ───────────────────────────────────────────────────
-            const DrawText(
+            DrawText(
               id: 'sym_label_m',
               text: 'M',
               position: Offset(30, 46),
@@ -312,26 +312,26 @@ abstract final class RotatingMotorDevice {
             DrawText(
               id: 'sym_label_3ph',
               text: '3~',
-              position: const Offset(30, 57),
+              position: Offset(30, 57),
               anchor: TextAnchor.center,
               fontSize: 9,
               color: _black87,
-              showIf: const NotCondition(ParamStartsWithCondition('motorRef', 'IV21')),
+              showIf: NotCondition(ParamStartsWithCondition('motorRef', 'IV21')),
             ),
 
             // ── ~ label (single-phase capacitor motor) ────────────────────
             DrawText(
               id: 'sym_label_1ph',
               text: '~',
-              position: const Offset(30, 57),
+              position: Offset(30, 57),
               anchor: TextAnchor.center,
               fontSize: 9,
               color: _black87,
-              showIf: const ParamStartsWithCondition('motorRef', 'IV21'),
+              showIf: ParamStartsWithCondition('motorRef', 'IV21'),
             ),
 
             // ── Reference label below circle ──────────────────────────────
-            const DrawText(
+            DrawText(
               id: 'sym_motor_ref',
               text: r'${motorRef}',
               position: Offset(30, 72),
@@ -343,8 +343,8 @@ abstract final class RotatingMotorDevice {
             // ── Star indicator (voltage ≥ 300 V) ──────────────────────────
             DrawGroup(
               id: 'sym_star_ind',
-              showIf: const NotCondition(ParamLessThanCondition('voltage', 300)),
-              children: const [
+              showIf: NotCondition(ParamLessThanCondition('voltage', 300)),
+              children: [
                 DrawText(
                   text: 'Y',
                   position: Offset(54, 44),
@@ -359,8 +359,8 @@ abstract final class RotatingMotorDevice {
             // ── Delta indicator (voltage < 300 V) ─────────────────────────
             DrawGroup(
               id: 'sym_delta_ind',
-              showIf: const ParamLessThanCondition('voltage', 300),
-              children: const [
+              showIf: ParamLessThanCondition('voltage', 300),
+              children: [
                 DrawText(
                   text: 'D',
                   position: Offset(54, 44),
@@ -375,10 +375,10 @@ abstract final class RotatingMotorDevice {
             // ── Capacitor symbol (single-phase motors) ────────────────────
             DrawGroup(
               id: 'sym_cap',
-              showIf: const ParamStartsWithCondition('motorRef', 'IV21'),
+              showIf: ParamStartsWithCondition('motorRef', 'IV21'),
               children: [
                 DrawCapacitor(
-                  center: const Offset(30, 29),
+                  center: Offset(30, 29),
                   horizontal: false,
                   scale: 0.65,
                   color: _black87,

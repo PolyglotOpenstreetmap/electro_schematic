@@ -61,7 +61,7 @@ extension WiringElementPainter on PaginatedDiagramPainter {
     final terminals = block.allTerminals;
 
     // Calculate block dimensions
-    final terminalSpacing = 30.0;
+    const terminalSpacing = 30.0;
     final blockWidth = terminals.length * terminalSpacing + 20.0;
     const blockHeight = 100.0;
     const terminalAreaTop = 30.0;
@@ -233,7 +233,9 @@ extension WiringElementPainter on PaginatedDiagramPainter {
       Offset destPos, double verticalOffset) {
     if (!wireColorSettings.showWireGaugeLabels ||
         connection.label == null ||
-        connection.label!.isEmpty) return;
+        connection.label!.isEmpty) {
+      return;
+    }
 
     final midPoint = Offset(
       (sourcePos.dx + destPos.dx) / 2,

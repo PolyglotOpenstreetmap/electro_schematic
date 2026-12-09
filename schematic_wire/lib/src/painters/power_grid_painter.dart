@@ -37,7 +37,7 @@ class PowerGridPainter extends CustomPainter {
     }
 
     // Calculate panel dimensions and position (bottom-center)
-    final panelHeight = 80.0;
+    const panelHeight = 80.0;
     final panelWidth = size.width * 0.6; // 60% of diagram width
     final panelLeft = (size.width - panelWidth) / 2;
     final panelTop =
@@ -117,9 +117,9 @@ class PowerGridPainter extends CustomPainter {
     final phases = _getPhasesToDisplay();
 
     // Calculate total legend width and starting position for centering
-    final boxSize = 16.0;
-    final labelSpacing = 8.0;
-    final phaseSpacing = 20.0;
+    const boxSize = 16.0;
+    const labelSpacing = 8.0;
+    const phaseSpacing = 20.0;
 
     // Measure total width needed
     double totalWidth = 0;
