@@ -97,7 +97,7 @@ class CablePainter extends CustomPainter {
 
   void _drawWire({
     required Canvas canvas,
-    required WireSpec wire,
+    required CableConductor wire,
     required Size size,
     required double startY,
     required double endY,

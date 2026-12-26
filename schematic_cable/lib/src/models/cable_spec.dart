@@ -1,7 +1,7 @@
 // schematic_cable — cable model
 //
 // A consolidated, domain-agnostic description of a cable as an ordered list of
-// conductors ([WireSpec]) plus a jacket label ([CableSpec]). Consumed by both
+// conductors ([CableConductor]) plus a jacket label ([CableSpec]). Consumed by both
 // `CablePainter` (cross-section) and `CableBreakout`/`CableBreakoutPainter`
 // (cable-to-terminal breakout).
 
@@ -20,8 +20,8 @@ import 'package:flutter/material.dart';
 /// [pairId] groups conductors into twisted pairs (null = not paired). Wires
 /// sharing a [pairId] are rendered with a twist in the cross-section painter.
 @immutable
-class WireSpec {
-  const WireSpec({
+class CableConductor {
+  const CableConductor({
     required this.color,
     required this.label,
     this.stripeColor,
@@ -40,7 +40,7 @@ class WireSpec {
 
   @override
   bool operator ==(Object other) =>
-      other is WireSpec &&
+      other is CableConductor &&
       other.color == color &&
       other.stripeColor == stripeColor &&
       other.label == label &&
@@ -60,7 +60,7 @@ class WireSpec {
 class CableSpec {
   const CableSpec({required this.wires, this.label = 'CABLE'});
 
-  final List<WireSpec> wires;
+  final List<CableConductor> wires;
   final String label;
 
   int get wireCount => wires.length;
@@ -73,12 +73,12 @@ class CableSpec {
     String label = 'CABLE · TP',
   }) {
     assert(pairs >= 1);
-    final wires = <WireSpec>[];
+    final wires = <CableConductor>[];
     for (var p = 0; p < pairs; p++) {
       final base = telecomPairColor(p);
       final names = _pairNames(p);
-      wires.add(WireSpec(color: base, label: names.$1, subLabel: 'tip', pairId: p));
-      wires.add(WireSpec(
+      wires.add(CableConductor(color: base, label: names.$1, subLabel: 'tip', pairId: p));
+      wires.add(CableConductor(
         color: const Color(0xFFEFEFE6), // white "ring"
         stripeColor: base,
         label: names.$2,
@@ -124,10 +124,10 @@ class CableSpec {
     String label = 'CABLE · MC',
   }) {
     assert(signals >= 1);
-    final wires = <WireSpec>[
+    final wires = <CableConductor>[
       for (var i = 0; i < signals; i++)
-        WireSpec(color: multicoreSignalColor(i), label: 'S${i + 1}'),
-      if (withCommon) WireSpec(color: commonColor, label: commonLabel),
+        CableConductor(color: multicoreSignalColor(i), label: 'S${i + 1}'),
+      if (withCommon) CableConductor(color: commonColor, label: commonLabel),
     ];
     return CableSpec(
       wires: wires,
@@ -136,7 +136,7 @@ class CableSpec {
   }
 
   /// Fully custom — pass the conductors yourself.
-  factory CableSpec.custom({required List<WireSpec> wires, String label = 'CABLE'}) =>
+  factory CableSpec.custom({required List<CableConductor> wires, String label = 'CABLE'}) =>
       CableSpec(wires: wires, label: label);
 }
 
@@ -162,7 +162,7 @@ extension PowerSchemeName on PowerScheme {
       };
 }
 
-List<WireSpec> _powerWires(PowerScheme scheme, {required bool northAmerican}) {
+List<CableConductor> _powerWires(PowerScheme scheme, {required bool northAmerican}) {
   const iecL1 = Color(0xFF8B5A2B); // brown
   const iecL2 = Color(0xFF1A1A1A); // black
   const iecL3 = Color(0xFF9A9A9A); // gray
@@ -179,9 +179,9 @@ List<WireSpec> _powerWires(PowerScheme scheme, {required bool northAmerican}) {
   final l3 = northAmerican ? naL3 : iecL3;
   final n = northAmerican ? naN : iecN;
 
-  WireSpec live(String name, Color c) => WireSpec(color: c, label: name);
-  WireSpec neutral() => WireSpec(color: n, label: 'N');
-  const earth = WireSpec(color: peBase, stripeColor: peStripe, label: 'PE');
+  CableConductor live(String name, Color c) => CableConductor(color: c, label: name);
+  CableConductor neutral() => CableConductor(color: n, label: 'N');
+  const earth = CableConductor(color: peBase, stripeColor: peStripe, label: 'PE');
 
   return switch (scheme) {
     PowerScheme.ln => [live('L', l1), neutral()],

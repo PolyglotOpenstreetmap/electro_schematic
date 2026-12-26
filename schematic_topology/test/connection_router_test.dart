@@ -60,5 +60,22 @@ void main() {
           existingNodes: [node]);
       expect(p, const Offset(500, 500));
     });
+
+    test('accounts for node size, not just origin distance', () {
+      const size = Size(140, 52);
+      final existing = _Node('wide', Offset.zero, size);
+      final p = router.findNonOverlappingPosition(const Offset(60, 0), size,
+          existingNodes: [existing]);
+      expect((p & size).overlaps(existing.position & existing.size), isFalse);
+    });
+
+    test('falls back to a free position when all nearby ones are taken', () {
+      const size = Size(140, 52);
+      final huge =
+          _Node('huge', const Offset(-1000, -1000), const Size(2000, 2000));
+      final p = router.findNonOverlappingPosition(Offset.zero, size,
+          existingNodes: [huge]);
+      expect((p & size).overlaps(huge.position & huge.size), isFalse);
+    });
   });
 }

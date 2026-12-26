@@ -231,6 +231,9 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// When a [TerminalBlock.blockRenderKey] matches a key in this map, the
   /// painter builds a [DeviceInstance] from the block data and renders it via
   /// [DeviceRenderer]. Checked before [customBlockPainters].
+  ///
+  /// Nested [DrawDeviceRef]s are resolved against this same map, so register
+  /// the component devices of a composite alongside the composite itself.
   final Map<String, DeviceDefinition> deviceRegistry;
 
   /// Optional domain-specific terminal position resolver.
@@ -713,16 +716,18 @@ class PaginatedDiagramPainter extends CustomPainter {
     final wireSpans = <Connection, double>{};
     for (final wire in sensorWires) {
       final sourceBlock =
-          terminalBlocks.firstWhere((b) => b.id == wire.sourceDeviceId);
+          terminalBlocks.where((b) => b.id == wire.sourceDeviceId).firstOrNull;
       final destBlock =
-          terminalBlocks.firstWhere((b) => b.id == wire.destDeviceId);
+          terminalBlocks.where((b) => b.id == wire.destDeviceId).firstOrNull;
+      // Dangling wires are not drawn, so they need no span.
+      if (sourceBlock == null || destBlock == null) continue;
       final span =
           (destBlock.diagramPosition.x - sourceBlock.diagramPosition.x).abs();
       wireSpans[wire] = span;
     }
 
     // Sort by span descending (longest first)
-    final sortedWires = sensorWires.toList()
+    final sortedWires = wireSpans.keys.toList()
       ..sort((a, b) {
         final spanA = wireSpans[a] ?? 0.0;
         final spanB = wireSpans[b] ?? 0.0;
@@ -1432,6 +1437,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   RenderContext _buildRenderContext() {
     return RenderContext(
       gridVoltage: powerGrid?.voltage.toDouble(),
+      deviceResolver: (typeKey) => deviceRegistry[typeKey],
     );
   }
 
@@ -1462,6 +1468,15 @@ class PaginatedDiagramPainter extends CustomPainter {
         oldDelegate.config != config ||
         oldDelegate.headerInfo != headerInfo ||
         oldDelegate.wireSpacing != wireSpacing ||
+        oldDelegate.powerGrid != powerGrid ||
+        oldDelegate.pkzCurrentFor != pkzCurrentFor ||
+        oldDelegate.wireColorSettings != wireColorSettings ||
+        oldDelegate.blockSizes != blockSizes ||
+        oldDelegate.blockOutputYOffsets != blockOutputYOffsets ||
+        oldDelegate.bundleYOverrides != bundleYOverrides ||
+        oldDelegate.bundleLabelRects != bundleLabelRects ||
+        oldDelegate.titleBlockConfig != titleBlockConfig ||
+        oldDelegate.titleBlockFields != titleBlockFields ||
         oldDelegate.corridorSortStrategy != corridorSortStrategy ||
         oldDelegate.highlightedGroupId != highlightedGroupId ||
         oldDelegate.highlightedBundleId != highlightedBundleId ||
@@ -1469,6 +1484,9 @@ class PaginatedDiagramPainter extends CustomPainter {
         oldDelegate.deviceRegistry != deviceRegistry ||
         oldDelegate.overlayGroups != overlayGroups ||
         oldDelegate.channelGroupings != channelGroupings ||
+        oldDelegate.customTerminalPositionResolver !=
+            customTerminalPositionResolver ||
+        oldDelegate.customConnectionPainter != customConnectionPainter ||
         oldDelegate.wireColorResolver != wireColorResolver ||
         oldDelegate.connectors != connectors ||
         oldDelegate.crossReferences != crossReferences;
