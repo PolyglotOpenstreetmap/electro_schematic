@@ -109,7 +109,7 @@ class Connection {
   /// When true (default), the wire is routed through the auto-distributed
   /// corridor system and included in bundle label rendering.
   /// When false, the wire uses its own point-to-point routing method
-  /// (e.g. striker wires, clock cable wires) and is excluded from corridor logic.
+  /// (e.g. coil or control wires) and is excluded from corridor logic.
   final bool usesCorridorRouting;
 
   const Connection({
@@ -202,8 +202,6 @@ class Connection {
     );
   }
 }
-
-// StrikerConnection and MotorConnection moved to lib/models/domain/domain_connections.dart
 
 /// Connection validation errors.
 class ConnectionValidationError {

@@ -52,7 +52,7 @@ enum ConnectionGroup {
   /// AC/DC power supply connections
   power,
 
-  /// Control signal connections (outputs to strikers, motors, etc.)
+  /// Control signal connections (outputs to coils, motors, etc.)
   control,
 
   /// Communication bus connections (RS485, Ethernet, etc.)
@@ -62,27 +62,9 @@ enum ConnectionGroup {
   mechanical,
 }
 
-/// Installation environment types.
-///
-/// Affects environmental protection requirements, wiring methods,
-/// and equipment ratings.
-enum EnvironmentType {
-  /// Indoor protected environment
-  indoor,
-
-  /// Outdoor weather-exposed environment
-  outdoor,
-
-  /// Bell tower environment (partially protected)
-  tower,
-
-  /// Ground level equipment room
-  groundLevel,
-}
-
 /// Power supply configurations.
 ///
-/// Standard power supply voltages used in bell installations.
+/// Standard power supply voltages.
 enum PowerSupply {
   /// 110V AC single-phase (North America)
   ac110v,
@@ -90,10 +72,10 @@ enum PowerSupply {
   /// 230V AC single-phase (Europe, most of world)
   ac230v,
 
-  /// 24V DC (common for control circuits and strikers)
+  /// 24V DC (common for control circuits and coils)
   dc24v,
 
-  /// 48V DC (heavy-duty strikers and some motors)
+  /// 48V DC (heavy-duty coils and some motors)
   dc48v,
 }
 

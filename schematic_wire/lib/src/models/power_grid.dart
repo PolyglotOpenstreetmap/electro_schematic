@@ -130,7 +130,7 @@ extension PowerPhaseExtension on PowerPhase {
 /// Power grid types representing different electrical supply configurations.
 ///
 /// Covers common AC three-phase, AC single-phase, and DC power grid
-/// configurations used in bell tower installations worldwide.
+/// configurations used worldwide.
 enum PowerGridType {
   /// 3-phase 400V AC (Europe, most of world)
   ///
@@ -162,23 +162,23 @@ enum PowerGridType {
 
   /// AC 24V power supply
   ///
-  /// Low-voltage AC for control circuits, Apollo master clock, and actuators.
+  /// Low-voltage AC for control circuits and actuators.
   /// Common in US installations for control wiring.
   ac24v,
 
   /// DC 12V power supply
   ///
-  /// Low-voltage DC for control circuits and small strikers.
+  /// Low-voltage DC for control circuits and small coils.
   dc12v,
 
   /// DC 24V power supply
   ///
-  /// Standard DC voltage for control circuits, strikers, and actuators.
+  /// Standard DC voltage for control circuits, coils, and actuators.
   dc24v,
 
   /// DC 312V power supply
   ///
-  /// High-voltage DC for heavy-duty bell motors and actuators.
+  /// High-voltage DC for heavy-duty motors and actuators.
   /// Typically rectified from 3-phase AC.
   dc312v,
 }
@@ -459,7 +459,7 @@ class PowerGrid {
 
   /// Creates a DC 24V power grid.
   ///
-  /// Standard DC supply for strikers and control circuits: +24V, 0V
+  /// Standard DC supply for coils and control circuits: +24V, 0V
   factory PowerGrid.dc24v() {
     return const PowerGrid(
       type: PowerGridType.dc24v,

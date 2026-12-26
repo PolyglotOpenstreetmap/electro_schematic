@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Breaking:** removed bell-tower-specific code, which now lives in the Tower
+  Configurator app:
+  - the `WiringOverview*` models, `ChannelGrouping`, `EnvironmentType`, and
+    `MotorCategory`;
+  - `TerminalBlock.connectsToClockTower` (use `deviceParams`);
+  - `PowerGridData.motorBrand` (unused);
+  - `pkzCurrentFor` and `channelGroupings` on `PaginatedDiagramPainter` and
+    `BlockPaintContext` (capture such data in your custom block painter);
+  - the relay colors and per-motor-type offsets on `WireColorSettings`.
+- **Breaking:** `WireColorSettings` striker fields are now `coilPlusColor`,
+  `coilMinusColor`, `coilWireSpacing`, and `getCoilColor`, including their
+  JSON keys.
+- **Breaking:** `DiagramPagination` no longer guesses block sizes from ids and
+  terminal labels. Pass `blockSizeResolver` for non-standard blocks.
 - Composite devices in `deviceRegistry` now render their nested `DrawDeviceRef`s.
 - `PaginatedDiagramPainter` repaints when any of its inputs change, including
   bundle offsets, title-block fields, and wire colors.

@@ -9,7 +9,6 @@ import '../models/pagination.dart';
 import '../models/power_grid.dart';
 import '../models/enums.dart' show ConnectionGroup;
 import '../models/diagram_overlay_group.dart';
-import '../models/channel_grouping.dart';
 import '../models/connector.dart';
 import '../models/cross_reference.dart';
 
@@ -45,9 +44,7 @@ class BlockPaintContext {
     required this.drawTextRight,
     required this.drawDashedRect,
     required this.drawDashDotRect,
-    required this.pkzCurrentFor,
     required this.overlayGroups,
-    required this.channelGroupings,
     required this.terminalBlocks,
     required this.drawDashedRRect,
     required this.connectors,
@@ -63,20 +60,13 @@ class BlockPaintContext {
   final void Function(Canvas, Rect, Paint) drawDashedRect;
   final void Function(Canvas, Rect, Paint) drawDashDotRect;
 
-  /// Callback to look up PKZ protection current for a Movotron channel.
-  /// Null when no PKZ data is available.
-  final double Function(String movotronId, int motorIndex)? pkzCurrentFor;
-
-  /// Overlay groups for sensor position calculations (linear/rotating motors).
+  /// Overlay groups, for positioning elements relative to a group.
   final List<DiagramOverlayGroup> overlayGroups;
 
-  /// TRIAC channel groupings used by the Movotron cabinet painter.
-  final List<ChannelGrouping> channelGroupings;
-
-  /// All terminal blocks in the diagram (needed for IV3MOD3SRL lookup).
+  /// All terminal blocks in the diagram.
   final List<TerminalBlock> terminalBlocks;
 
-  /// Draw a dashed rounded rectangle outline (used for Movotron cabinet border).
+  /// Draw a dashed rounded rectangle outline.
   final void Function(Canvas, RRect, Paint) drawDashedRRect;
 
   /// Cable connectors (plug+socket pairings) in the diagram.
@@ -174,12 +164,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// Power grid information (for star/delta and capacitor determination)
   final PowerGridData? powerGrid;
 
-  /// Callback to retrieve PKZ current (in amps) for a given Movotron and motor index.
-  /// Returns 0.0 if no data is available. Used to display PKZ current labels in
-  /// the Movotron cabinet rendering.
-  final double Function(String movotronId, int motorIndex)? pkzCurrentFor;
-
-  /// Wire color configuration for phase and striker wires
+  /// Wire color configuration for phase and coil wires
   final WireColorSettings wireColorSettings;
 
   /// Sizes for specific block render keys, used for viewport culling.
@@ -192,9 +177,6 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// Generic overlay groups drawn as labelled dashed rectangles.
   /// Replaces the former domain-specific motorGroups parameter.
   final List<DiagramOverlayGroup> overlayGroups;
-
-  /// TRIAC groupings for rendering PKZ/TRIAC group boxes inside cabinet
-  final List<ChannelGrouping> channelGroupings;
 
   /// Strategy for corridor height auto-distribution
   final CorridorSortStrategy corridorSortStrategy;
@@ -216,7 +198,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// Title block layout configuration for the page border and info block.
   final TitleBlockConfig? titleBlockConfig;
 
-  /// Resolved field values for the title block (e.g. 'projectName' → 'St. Mary\'s').
+  /// Resolved field values for the title block (e.g. 'projectName' → 'Main Building').
   final Map<String, String> titleBlockFields;
 
   /// Custom renderers for application-specific block types.
@@ -255,7 +237,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// [Terminal]; the returned [Color] is used as the wire color instead of
   /// the default [wireColorSettings.getPhaseColor] lookup on the terminal
   /// label. Allows the host app to supply domain-specific phase mapping
-  /// (e.g. numbered terminals on a linear motor) without coupling this
+  /// (e.g. motors with numbered terminals) without coupling this
   /// package to any domain model.
   final Color? Function(TerminalBlock, Terminal)? wireColorResolver;
 
@@ -282,12 +264,10 @@ class PaginatedDiagramPainter extends CustomPainter {
     this.headerInfo,
     this.wireSpacing = 25.0,
     this.powerGrid,
-    this.pkzCurrentFor,
     this.wireColorSettings = const WireColorSettings(),
     this.blockSizes = const {},
     this.blockOutputYOffsets = const {},
     this.overlayGroups = const [],
-    this.channelGroupings = const [],
     this.corridorSortStrategy = CorridorSortStrategy.rightmostClosest,
     this.bundleYOverrides = const {},
     this.highlightedGroupId,
@@ -608,7 +588,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// with a highlighted background to indicate it will move when dragged.
   void _drawBundleLabels(Canvas canvas, List<Connection> visibleConnections,
       Map<String, double> wireOffsets) {
-    // Motor power wires only — exclude striker/clock (must match _calculatePowerWireOffsets)
+    // Motor power wires only — exclude point-to-point wires (must match _calculatePowerWireOffsets)
     final motorPowerConns = visibleConnections.where((c) {
       return c.group != ConnectionGroup.communication && c.usesCorridorRouting;
     }).toList();
@@ -752,12 +732,12 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// horizontal span (longest span → highest corridor), then spreads individual
   /// wires within each bundle by phase order.
   ///
-  /// Striker and clock cable wires are excluded from auto-distribution since
-  /// they use their own routing methods (_drawStrikerWire, _drawClockCableWire).
+  /// Wires with [Connection.usesCorridorRouting] false are excluded from
+  /// auto-distribution since they use their own routing.
   Map<String, double> _calculatePowerWireOffsets(List<Connection> powerWires) {
     final offsets = <String, double>{};
 
-    // Separate motor power wires from striker/clock wires
+    // Separate motor power wires from point-to-point wires
     final motorPowerWires = <Connection>[];
     final otherWires = <Connection>[];
     for (final conn in powerWires) {
@@ -768,7 +748,7 @@ class PaginatedDiagramPainter extends CustomPainter {
       }
     }
 
-    // Striker/clock wires get zero offset (their own routing handles positioning)
+    // Point-to-point wires get zero offset (their own routing handles positioning)
     for (final conn in otherWires) {
       offsets[conn.id] = 0.0;
     }
@@ -807,12 +787,9 @@ class PaginatedDiagramPainter extends CustomPainter {
         final totalHeight = (group.length - 1) * spacing;
         final startOffset = -totalHeight / 2;
 
-        // Sort power wires by phase order (U, V, W)
-        group.sort((a, b) {
-          final aPhase = _extractPhase(a.sourceTerminalId);
-          final bPhase = _extractPhase(b.sourceTerminalId);
-          return _phaseOrder(aPhase).compareTo(_phaseOrder(bPhase));
-        });
+        // Sort power wires by phase (U, V, W) or terminal number
+        group.sort((a, b) => _wireOrder(a.sourceTerminalId)
+            .compareTo(_wireOrder(b.sourceTerminalId)));
 
         for (int i = 0; i < group.length; i++) {
           offsets[group[i].id] = bundleBaseOffset + startOffset + (i * spacing);
@@ -826,8 +803,8 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// Extract bundle identifier from terminal ID by removing phase/terminal suffixes.
   ///
   /// Handles both dot and underscore formats:
-  /// - "movotron_1_m1_u" → "movotron_1_m1"
-  /// - "motor_bell1_v1" → "motor_bell1"
+  /// - "drive_1_m1_u" → "drive_1_m1"
+  /// - "motor_1_v1" → "motor_1"
   /// - "M1.U" → "M1" (label format)
   static String extractBundleId(String terminalId) {
     // Handle underscore format (actual terminal IDs)
@@ -840,7 +817,7 @@ class PaginatedDiagramPainter extends CustomPainter {
         .replaceAll(RegExp(r'_s\d+$', caseSensitive: false),
             '') // Remove _s1, _s2, etc. for sensors
         .replaceAll(RegExp(r'_\d+$'),
-            ''); // Remove _1, _2, etc. for linear motor terminals
+            ''); // Remove _1, _2, etc. for numbered terminals
 
     // Also handle dot format (label format) for backwards compatibility
     result = result
@@ -858,7 +835,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// so motors closest to the cabinet get the highest (most negative)
   /// corridor offsets. This prevents wire crossings.
   ///
-  /// Offsets are clamped so corridors stay between the Movotron output Y
+  /// Offsets are clamped so corridors stay between the source output Y
   /// and the top of the motor terminal blocks.
   ///
   /// Returns Map bundleKey to offset, centered around 0.
@@ -963,56 +940,23 @@ class PaginatedDiagramPainter extends CustomPainter {
     return offsets;
   }
 
-  /// Extract phase letter from terminal ID.
+  /// Sort position of a wire within its bundle, from its terminal ID suffix.
   ///
-  /// Handles both formats:
-  /// - "movotron_1_m1_u" → "U"
-  /// - "M1.V" → "V"
-  String _extractPhase(String terminalId) {
-    // Try underscore format first (actual terminal IDs)
-    final underscoreMatch =
-        RegExp(r'_([uvw])(\d*)$', caseSensitive: false).firstMatch(terminalId);
-    if (underscoreMatch != null) {
-      return underscoreMatch.group(1)!.toUpperCase();
-    }
+  /// - Phase suffixes sort U, V, W: "drive_1_m1_u", "M1.V"
+  /// - Numeric suffixes sort by number: "motor_1_3"
+  /// - Anything else sorts last
+  static int _wireOrder(String terminalId) {
+    final phase =
+        RegExp(r'_([uvw])\d*$', caseSensitive: false).firstMatch(terminalId) ??
+            RegExp(r'\.([UVW])').firstMatch(terminalId);
+    if (phase != null) return 'UVW'.indexOf(phase.group(1)!.toUpperCase());
 
-    // Handle linear motor numeric terminals: _1→U, _3→V, _5→W
-    final numericMatch = RegExp(r'_(\d+)$').firstMatch(terminalId);
-    if (numericMatch != null) {
-      switch (numericMatch.group(1)) {
-        case '1':
-          return 'U';
-        case '3':
-          return 'V';
-        case '5':
-          return 'W';
-      }
-    }
+    final number = RegExp(r'_(\d+)$').firstMatch(terminalId);
+    if (number != null) return int.parse(number.group(1)!);
 
-    // Fall back to dot format (labels)
-    final dotMatch = RegExp(r'\.([UVW])').firstMatch(terminalId);
-    return dotMatch?.group(1) ?? '';
+    return 1 << 30;
   }
 
-  /// Get sort order for phase (U=0, V=1, W=2, other=3)
-  int _phaseOrder(String phase) {
-    switch (phase) {
-      case 'U':
-        return 0;
-      case 'V':
-        return 1;
-      case 'W':
-        return 2;
-      default:
-        return 3;
-    }
-  }
-
-  /// Extract sensor number from terminal ID.
-  ///
-  /// Handles formats:
-  /// - "movotron_1_m1_s1" → 1
-  /// - "motor_bell1_s2" → 2
   /// Get terminal blocks visible in current viewport
   List<TerminalBlock> _getVisibleTerminalBlocks() {
     return terminalBlocks.where((block) {
@@ -1251,7 +1195,7 @@ class PaginatedDiagramPainter extends CustomPainter {
   /// Helper: Draw dashed rectangle for legend
   /// Draw a dash-dot rectangle outline (dash–dot–dash–dot pattern).
   ///
-  /// Used for the outer cabinet boundary on SBSI pages.
+  /// Used for outer enclosure boundaries.
   void _drawDashDotRect(Canvas canvas, Rect rect, Paint paint) {
     // Top edge
     _drawDashDotLine(canvas, rect.topLeft, rect.topRight, paint);
@@ -1429,9 +1373,7 @@ class PaginatedDiagramPainter extends CustomPainter {
       drawTextRight: _drawTextRight,
       drawDashedRect: _drawDashedRect,
       drawDashDotRect: _drawDashDotRect,
-      pkzCurrentFor: pkzCurrentFor,
       overlayGroups: overlayGroups,
-      channelGroupings: channelGroupings,
       terminalBlocks: terminalBlocks,
       drawDashedRRect: _drawDashedRRect,
       connectors: connectors,
@@ -1474,7 +1416,6 @@ class PaginatedDiagramPainter extends CustomPainter {
         oldDelegate.headerInfo != headerInfo ||
         oldDelegate.wireSpacing != wireSpacing ||
         oldDelegate.powerGrid != powerGrid ||
-        oldDelegate.pkzCurrentFor != pkzCurrentFor ||
         oldDelegate.wireColorSettings != wireColorSettings ||
         oldDelegate.blockSizes != blockSizes ||
         oldDelegate.blockOutputYOffsets != blockOutputYOffsets ||
@@ -1488,7 +1429,6 @@ class PaginatedDiagramPainter extends CustomPainter {
         oldDelegate.customBlockPainters != customBlockPainters ||
         oldDelegate.deviceRegistry != deviceRegistry ||
         oldDelegate.overlayGroups != overlayGroups ||
-        oldDelegate.channelGroupings != channelGroupings ||
         oldDelegate.customTerminalPositionResolver !=
             customTerminalPositionResolver ||
         oldDelegate.customConnectionPainter != customConnectionPainter ||

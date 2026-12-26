@@ -188,9 +188,6 @@ class TerminalBlock {
   /// Whether this equipment is existing (true) or new to install (false)
   final bool isExisting;
 
-  /// Whether this block connects to clock tower (for IV3MOD3SRL relay rendering)
-  final bool connectsToClockTower;
-
   /// Explicit render key for painter dispatch.
   ///
   /// When non-null, the diagram painter uses this key to select the drawing
@@ -198,7 +195,8 @@ class TerminalBlock {
   /// The host app defines its own well-known key constants.
   final String? blockRenderKey;
 
-  /// Optional device-specific parameters for DeviceRenderer dispatch.
+  /// Optional device-specific parameters for DeviceRenderer dispatch and
+  /// custom block painters.
   /// Set by the service layer when building domain blocks; consumed by
   /// [PaginatedDiagramPainter._buildDeviceInstance] to construct a [DeviceInstance].
   final Map<String, dynamic>? deviceParams;
@@ -211,7 +209,6 @@ class TerminalBlock {
     this.physicalPosition,
     this.description,
     this.isExisting = true,
-    this.connectsToClockTower = false,
     this.blockRenderKey,
     this.deviceParams,
   });
@@ -246,7 +243,6 @@ class TerminalBlock {
           'physicalPosition': physicalPosition!.toJson(),
         if (description != null) 'description': description,
         'isExisting': isExisting,
-        'connectsToClockTower': connectsToClockTower,
         if (blockRenderKey != null) 'blockRenderKey': blockRenderKey,
         if (deviceParams != null) 'deviceParams': deviceParams,
       };
@@ -267,7 +263,6 @@ class TerminalBlock {
           : null,
       description: json['description'] as String?,
       isExisting: json['isExisting'] as bool? ?? true,
-      connectsToClockTower: json['connectsToClockTower'] as bool? ?? false,
       blockRenderKey: json['blockRenderKey'] as String?,
       deviceParams: json['deviceParams'] as Map<String, dynamic>?,
     );

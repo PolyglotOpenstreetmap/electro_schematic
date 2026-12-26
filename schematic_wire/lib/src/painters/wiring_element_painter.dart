@@ -299,12 +299,12 @@ extension WiringElementPainter on PaginatedDiagramPainter {
 
   /// Draw orthogonal wire routing (90-degree bends) with anti-crossing stacking.
   ///
-  /// TRIAC terminals are already horizontally spaced (U, V, W at different X positions).
+  /// Source terminals are already horizontally spaced (U, V, W at different X positions).
   /// All wires turn horizontal at the SAME Y level (no staircase), with slight
   /// vertical stacking to prevent crossing.
   ///
   /// Routing:
-  /// 1. Go down from TRIAC terminal (all at different X positions)
+  /// 1. Go down from source terminal (all at different X positions)
   /// 2. All turn horizontal at same Y level (with tiny vertical offsets for stacking)
   /// 3. Continue horizontal to motor terminal X position
   /// 4. Drop vertically to terminal
@@ -324,7 +324,7 @@ extension WiringElementPainter on PaginatedDiagramPainter {
     final turnY =
         (start.dy + effectiveEndY) / 2 + verticalOffset + stackingOffset;
 
-    // Step 1: Go down to turning point (maintaining TRIAC X position)
+    // Step 1: Go down to turning point (maintaining source X position)
     path.lineTo(start.dx, turnY);
 
     // Step 2: Turn horizontal to motor terminal X position

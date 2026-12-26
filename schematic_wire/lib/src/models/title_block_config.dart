@@ -6,7 +6,7 @@ enum CellAlignment { left, center, right, spaceBetween }
 /// A single cell in the title block grid.
 ///
 /// Contains one or more field keys that are resolved at render time
-/// to actual display values (e.g. 'projectName' → "St. Mary's Church").
+/// to actual display values (e.g. 'projectName' → "Main Building").
 class TitleBlockCell {
   final List<String> fields;
   final CellAlignment alignment;
