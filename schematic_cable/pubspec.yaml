@@ -2,7 +2,7 @@ name: schematic_cable
 description: >-
   Generic Flutter cable rendering — twisted-pair / power / multicore cable
   cross-sections and cable-to-terminal breakout schematics. Domain-agnostic;
-  build cables from WireSpec/CableSpec or the provided factories.
+  build cables from CableConductor/CableSpec or the provided factories.
 version: 0.1.0
 publish_to: none
 

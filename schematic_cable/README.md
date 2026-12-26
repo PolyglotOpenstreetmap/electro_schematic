@@ -5,7 +5,7 @@ cross-sections and cable-to-terminal breakout schematics.
 
 ## Features
 
-- **`CableSpec` / `WireSpec`** — domain-agnostic model: a cable is an ordered list
+- **`CableSpec` / `CableConductor`** — domain-agnostic model: a cable is an ordered list
   of conductors with colors, optional stripes, labels, and twisted-pair grouping.
 - **Factories** — `CableSpec.twistedPairs`, `CableSpec.power` (+ `power3Phase` /
   `power1Phase`), `CableSpec.multicore`, `CableSpec.custom`.

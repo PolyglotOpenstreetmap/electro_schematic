@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** renamed `WireSpec` to `CableConductor`, so this package and
+  `schematic_wire` (which has its own `WireSpec`) can be imported together.
+
 ## 0.1.0
 
 - Initial extraction from tower_configurator_flutter. Consolidates the previously

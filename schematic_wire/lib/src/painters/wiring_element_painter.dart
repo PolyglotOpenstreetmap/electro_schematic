@@ -167,16 +167,15 @@ extension WiringElementPainter on PaginatedDiagramPainter {
 
   void _drawConnection(
       Canvas canvas, Connection connection, double verticalOffset) {
-    final sourceBlock = terminalBlocks.firstWhere(
-      (b) => b.id == connection.sourceDeviceId,
-      orElse: () => throw StateError(
-          'Source block ${connection.sourceDeviceId} not found'),
-    );
-    final destBlock = terminalBlocks.firstWhere(
-      (b) => b.id == connection.destDeviceId,
-      orElse: () =>
-          throw StateError('Dest block ${connection.destDeviceId} not found'),
-    );
+    // Skip connections with a missing block (as with a missing terminal below)
+    // so one dangling reference cannot abort painting of the whole page.
+    final sourceBlock = terminalBlocks
+        .where((b) => b.id == connection.sourceDeviceId)
+        .firstOrNull;
+    final destBlock = terminalBlocks
+        .where((b) => b.id == connection.destDeviceId)
+        .firstOrNull;
+    if (sourceBlock == null || destBlock == null) return;
 
     final sourceTerminal =
         sourceBlock.getTerminalById(connection.sourceTerminalId);

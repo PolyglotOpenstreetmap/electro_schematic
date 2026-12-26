@@ -85,41 +85,38 @@ class SchematicConnectionRouter {
     return waypoints;
   }
 
-  /// Find a non-overlapping position for a node, avoiding [existingNodes].
+  /// Find a position where a node of [nodeSize] overlaps none of
+  /// [existingNodes].
+  ///
+  /// Returns [desiredPosition] when it is free, otherwise tries up to
+  /// [maxAttempts] nearby positions. If those are all taken, the node is
+  /// placed to the right of every existing node.
   Offset findNonOverlappingPosition(
     Offset desiredPosition,
     Size nodeSize, {
     required List<SchematicNode> existingNodes,
     int maxAttempts = 20,
   }) {
-    const double minDistance = 50.0;
-    int attempts = 0;
-    Offset currentPosition = desiredPosition;
-
-    while (attempts < maxAttempts) {
-      bool hasOverlap = false;
-
-      for (final node in existingNodes) {
-        final dx = currentPosition.dx - node.position.dx;
-        final dy = currentPosition.dy - node.position.dy;
-        final distance = (dx * dx + dy * dy);
-        const minDistSquared = minDistance * minDistance;
-
-        if (distance < minDistSquared) {
-          hasOverlap = true;
-          final radius = 60.0 + (attempts * 10);
-          currentPosition = Offset(
-            desiredPosition.dx + (radius * (attempts % 2 == 0 ? 1 : -1)),
-            desiredPosition.dy + (radius * ((attempts ~/ 2) % 2 == 0 ? 1 : -1)),
-          );
-          break;
-        }
-      }
-
-      if (!hasOverlap) return currentPosition;
-      attempts++;
+    final occupied = [for (final n in existingNodes) n.position & n.size];
+    bool isFree(Offset position) {
+      final candidate = position & nodeSize;
+      return !occupied.any(candidate.overlaps);
     }
 
-    return Offset(desiredPosition.dx + 150, desiredPosition.dy + 150);
+    if (isFree(desiredPosition)) return desiredPosition;
+
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final radius = 60.0 + attempt * 10;
+      final candidate = Offset(
+        desiredPosition.dx + (attempt % 2 == 0 ? radius : -radius),
+        desiredPosition.dy + ((attempt ~/ 2) % 2 == 0 ? radius : -radius),
+      );
+      if (isFree(candidate)) return candidate;
+    }
+
+    const gap = 50.0;
+    final rightEdge =
+        occupied.map((r) => r.right).reduce((a, b) => a > b ? a : b);
+    return Offset(rightEdge + gap, desiredPosition.dy);
   }
 }

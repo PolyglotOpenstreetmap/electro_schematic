@@ -53,10 +53,10 @@ void main() {
     });
   });
 
-  group('WireSpec equality', () {
+  group('CableConductor equality', () {
     test('value equality', () {
-      const a = WireSpec(color: Color(0xFF112233), label: 'L1');
-      const b = WireSpec(color: Color(0xFF112233), label: 'L1');
+      const a = CableConductor(color: Color(0xFF112233), label: 'L1');
+      const b = CableConductor(color: Color(0xFF112233), label: 'L1');
       expect(a, equals(b));
       expect(a.hashCode, equals(b.hashCode));
     });

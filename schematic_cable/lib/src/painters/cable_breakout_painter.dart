@@ -81,7 +81,7 @@ class CableBreakoutPainter extends CustomPainter {
     );
   }
 
-  void _drawWire(Canvas c, double x0, double y0, double x1, double y1, WireSpec w) {
+  void _drawWire(Canvas c, double x0, double y0, double x1, double y1, CableConductor w) {
     final path = smoothCablePath(x0, y0, x1, y1);
     c.drawPath(
       path,
@@ -103,7 +103,7 @@ class CableBreakoutPainter extends CustomPainter {
     }
   }
 
-  void _drawTerminal(Canvas c, double x, double y, WireSpec w) {
+  void _drawTerminal(Canvas c, double x, double y, CableConductor w) {
     c.drawCircle(Offset(x, y), 3.5, Paint()..color = w.color);
     c.drawCircle(
         Offset(x, y),

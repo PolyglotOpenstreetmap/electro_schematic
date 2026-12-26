@@ -34,7 +34,9 @@ jobs:
 
       - name: Analyze
         working-directory: ${{ matrix.package }}
-        run: flutter analyze --fatal-warnings
+        # Errors and warnings fail the build. Infos do not: CI tracks the latest
+        # stable Flutter, whose new deprecation notices surface as infos.
+        run: flutter analyze --fatal-warnings --no-fatal-infos
 
       - name: Test
         working-directory: ${{ matrix.package }}

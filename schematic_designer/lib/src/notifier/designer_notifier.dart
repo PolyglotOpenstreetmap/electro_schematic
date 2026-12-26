@@ -62,6 +62,25 @@ class DesignerNotifier extends ChangeNotifier {
             if (resolved.ref.id != null) resolved.ref,
       ];
 
+  /// Returns an `nN` id not used by any node on any level, including nodes
+  /// that came from a loaded definition or are nested in groups/repeats.
+  String _nextNodeId() {
+    final used = <String>{};
+    void collect(DrawableNode node) {
+      if (node.id != null) used.add(node.id!);
+      if (node is DrawGroup) node.children.forEach(collect);
+      if (node is DrawRepeat) collect(node.templateChild);
+    }
+
+    for (final appearance in state.appearances.values) {
+      appearance.drawables.forEach(collect);
+    }
+    while (used.contains('n$_idCounter')) {
+      _idCounter++;
+    }
+    return 'n${_idCounter++}';
+  }
+
   // ─── Private helper: update active level's drawables ─────────────────────
 
   DesignerState _withActiveDrawables(List<DrawableNode> newDrawables) {
@@ -90,7 +109,7 @@ class DesignerNotifier extends ChangeNotifier {
     // Assign an id if the node doesn't have one.
     final DrawableNode nodeWithId;
     if (node.id == null) {
-      final newId = 'n${_idCounter++}';
+      final newId = _nextNodeId();
       nodeWithId =
           DrawableNodeFactory.fromJson({...node.toJson(), 'id': newId});
     } else {
@@ -420,7 +439,7 @@ class DesignerNotifier extends ChangeNotifier {
     }
 
     final anchorNode = DrawTerminalAnchor(
-      id: 'n${_idCounter++}',
+      id: _nextNodeId(),
       terminalDefId: terminalId,
       colorBinding: TerminalColorBinding.standard(terminalId),
     );
