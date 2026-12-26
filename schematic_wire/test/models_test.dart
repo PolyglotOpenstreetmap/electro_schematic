@@ -110,10 +110,10 @@ void main() {
         blockId: 'TB_MOTOR_1',
         terminalId: 'motor_1_u',
         targetPageIndex: 2,
-        targetBlockId: 'TB_IV3',
-        targetTerminalId: 'iv3_out_u',
+        targetBlockId: 'TB_DRIVE3',
+        targetTerminalId: 'drive3_out_u',
         direction: CrossReferenceDirection.outgoing,
-        label: 'P.3 / IV3 / U',
+        label: 'P.3 / DRIVE3 / U',
       );
 
       final json = ref.toJson();
@@ -149,12 +149,12 @@ void main() {
         pageIndex: 0,
         blockId: 'TB1',
         targetPageIndex: 2,
-        targetBlockId: 'TB_IV3',
-        targetTerminalId: 'iv3_u',
+        targetBlockId: 'TB_DRIVE3',
+        targetTerminalId: 'drive3_u',
         direction: CrossReferenceDirection.incoming,
       );
       // targetPageIndex=2 → page number 3 → "P.3"
-      expect(ref.annotationText, 'P.3 / TB_IV3 / iv3_u');
+      expect(ref.annotationText, 'P.3 / TB_DRIVE3 / drive3_u');
     });
 
     test('annotationText without terminalId omits the terminal part', () {

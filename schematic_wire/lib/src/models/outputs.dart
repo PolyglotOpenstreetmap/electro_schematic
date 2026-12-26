@@ -26,7 +26,7 @@ abstract class BaseOutput {
   /// Whether this output is currently assigned to a load
   final bool isAssigned;
 
-  /// ID of connected load (striker, motor, etc.), if any
+  /// ID of connected load (coil, motor, etc.), if any
   final String? connectedLoadId;
 
   const BaseOutput({

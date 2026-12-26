@@ -257,14 +257,10 @@ class PowerGridData {
   /// Grid frequency in Hz (50 or 60), or 0 for DC
   final int frequency;
 
-  /// Motor brand (e.g., "De Coster") - affects capacitor placement
-  final String motorBrand;
-
   const PowerGridData({
     required this.phases,
     required this.voltage,
     required this.frequency,
-    this.motorBrand = '',
   });
 
   /// Factory: Create from location settings.

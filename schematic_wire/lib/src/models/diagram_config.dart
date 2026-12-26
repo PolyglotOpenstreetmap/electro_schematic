@@ -9,13 +9,13 @@ import 'wire_color_settings.dart';
 /// which in turn determines whether wires from nearby or distant motors
 /// cross over each other in the diagram.
 enum CorridorSortStrategy {
-  /// Rightmost motors (highest Y) get corridors closest to Movotron cabinet.
+  /// Rightmost motors (highest Y) get corridors closest to the source block.
   rightmostClosest,
 
-  /// Leftmost motors (lowest Y) get corridors closest to Movotron cabinet.
+  /// Leftmost motors (lowest Y) get corridors closest to the source block.
   leftmostClosest,
 
-  /// Tallest motor stack gets corridors closest to Movotron cabinet.
+  /// Tallest motor stack gets corridors closest to the source block.
   tallestStackClosest,
 }
 
@@ -52,7 +52,7 @@ class DiagramConfig {
   /// Wire spacing in pixels (vertical spacing between parallel wires)
   final double wireSpacing;
 
-  /// Wire color configuration for phase and striker wires
+  /// Wire color configuration for phase and coil wires
   final WireColorSettings wireColorSettings;
 
   /// Strategy for auto-distributing corridor heights

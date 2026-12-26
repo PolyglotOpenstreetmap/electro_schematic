@@ -33,7 +33,7 @@ class TitleBlockPainter {
   /// Draw the title block grid in the bottom-right corner of the page.
   ///
   /// [fieldValues] maps field keys (e.g. 'projectName') to their resolved
-  /// display strings (e.g. "St. Mary's Church").
+  /// display strings (e.g. "Main Building").
   static void drawTitleBlock(
     Canvas canvas,
     Size pageSize,

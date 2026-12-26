@@ -83,7 +83,7 @@ class Position2D {
 
 /// 3D position for physical installation planning.
 ///
-/// Represents an (x, y, z) coordinate in 3D space, used for tower layout
+/// Represents an (x, y, z) coordinate in 3D space, used for site layout
 /// and physical component positioning in the real installation.
 class Position3D {
   /// X coordinate (east-west position in meters)
@@ -276,7 +276,7 @@ enum ViewType {
   /// Detailed wiring view showing physical wire routing
   wiring,
 
-  /// Installation view showing physical layout in tower
+  /// Installation view showing physical layout on site
   installation,
 
   /// Compact overview for documentation

@@ -5,7 +5,6 @@
 // ── Models ──────────────────────────────────────────────────────────────────
 export 'src/models/base.dart';
 
-export 'src/models/channel_grouping.dart';
 export 'src/models/connections.dart';
 export 'src/models/connector.dart';
 export 'src/models/cross_reference.dart';
@@ -21,7 +20,6 @@ export 'src/models/power_grid.dart';
 export 'src/models/terminals.dart';
 export 'src/models/title_block_config.dart';
 export 'src/models/wire_color_settings.dart';
-export 'src/models/wiring_overview_models.dart';
 
 // ── Painters ─────────────────────────────────────────────────────────────────
 export 'src/painters/diagram_painter_utils.dart';

@@ -1,7 +1,7 @@
 // lib/models/physical/pagination.dart
 
 import 'package:flutter/foundation.dart';
-import 'dart:ui' show Rect, Offset;
+import 'dart:ui' show Rect, Offset, Size;
 import 'base.dart';
 import 'terminals.dart';
 import 'connections.dart';
@@ -326,6 +326,11 @@ class DiagramPagination {
   /// Connections to check for page content
   final List<Connection> connections;
 
+  /// Optional size lookup for blocks drawn by custom painters or devices.
+  ///
+  /// Return null to use the standard terminal-block size.
+  final Size? Function(TerminalBlock block)? blockSizeResolver;
+
   /// Calculated pages
   final List<DiagramPage> _pages = [];
 
@@ -340,6 +345,7 @@ class DiagramPagination {
     required this.contentBounds,
     required this.terminalBlocks,
     required this.connections,
+    this.blockSizeResolver,
   }) {
     _calculatePages();
   }
@@ -443,14 +449,10 @@ class DiagramPagination {
       double blockWidth;
       double blockHeight;
 
-      if (block.id.contains('MOVOTRON')) {
-        // Movotron blocks are wider with input/output sections
-        blockWidth = 300.0;
-        blockHeight = 210.0;
-      } else if (_isMotorTerminalBlock(terminals)) {
-        // Motor blocks are 3×2 grid
-        blockWidth = 145.0;
-        blockHeight = 120.0;
+      final size = blockSizeResolver?.call(block);
+      if (size != null) {
+        blockWidth = size.width;
+        blockHeight = size.height;
       } else {
         // Standard linear terminal blocks
         blockWidth = terminals.length * 30.0 + 20.0;
@@ -479,37 +481,6 @@ class DiagramPagination {
     // No content found in this viewport
     debugPrint('  → Empty page (no terminal blocks)');
     return false;
-  }
-
-  /// Check if terminal block is a motor block (U1-W2, DeCoster U-V-W, or linear 1-6)
-  bool _isMotorTerminalBlock(List<Terminal> terminals) {
-    if (terminals.length < 6) return false;
-
-    final labels = terminals.map((t) => t.label).toSet();
-
-    // Standard rotating motor: U1, V1, W1, U2, V2, W2
-    final isStandardMotor = labels.contains('U1') &&
-        labels.contains('V1') &&
-        labels.contains('W1') &&
-        labels.contains('U2') &&
-        labels.contains('V2') &&
-        labels.contains('W2');
-
-    // DeCoster motor: U, V, W (without numbers)
-    final isDeCosterMotor = labels.contains('U') &&
-        labels.contains('V') &&
-        labels.contains('W') &&
-        !labels.contains('U1');
-
-    // Linear motor: numbered terminals 1-6
-    final isLinearMotor = labels.contains('1') &&
-        labels.contains('2') &&
-        labels.contains('3') &&
-        labels.contains('4') &&
-        labels.contains('5') &&
-        labels.contains('6');
-
-    return isStandardMotor || isDeCosterMotor || isLinearMotor;
   }
 
   /// Get page by number (1-indexed)
