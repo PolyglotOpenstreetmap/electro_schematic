@@ -159,6 +159,27 @@ void main() {
     }
   });
 
+  test('connections to missing blocks do not shift other wires', () {
+    double offsetWith(List<Connection> extra) {
+      late double offset;
+      _paint(_painter(
+        blocks: [_block('A'), _block('B')],
+        connections: [_connection('A', 'B', ConnectionGroup.power), ...extra],
+        connectionPainter: (_, connection, __, ___, ____, _____, ______,
+            _______, verticalOffset, ________) {
+          if (connection.id == 'A-B') offset = verticalOffset;
+          return true;
+        },
+      ));
+      return offset;
+    }
+
+    expect(
+      offsetWith([_connection('A', 'MISSING', ConnectionGroup.power)]),
+      offsetWith([]),
+    );
+  });
+
   group('shouldRepaint', () {
     test('is false when nothing changed', () {
       expect(_painter().shouldRepaint(_painter()), isFalse);

@@ -1158,12 +1158,17 @@ class PaginatedDiagramPainter extends CustomPainter {
 
   /// Get connections visible in current viewport
   List<Connection> _getVisibleConnections(List<TerminalBlock> visibleBlocks) {
-    // Connection is visible if either endpoint's terminal block is visible
+    // Connection is visible if either endpoint's terminal block is visible.
+    // Dangling connections are left out here so that they do not take up
+    // corridor space either.
     final visibleBlockIds = visibleBlocks.map((b) => b.id).toSet();
+    final blockIds = terminalBlocks.map((b) => b.id).toSet();
 
     final visible = connections.where((conn) {
-      return visibleBlockIds.contains(conn.sourceDeviceId) ||
-          visibleBlockIds.contains(conn.destDeviceId);
+      return (visibleBlockIds.contains(conn.sourceDeviceId) ||
+              visibleBlockIds.contains(conn.destDeviceId)) &&
+          blockIds.contains(conn.sourceDeviceId) &&
+          blockIds.contains(conn.destDeviceId);
     }).toList();
 
     return visible;
